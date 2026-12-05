@@ -67,7 +67,7 @@ function Stat({
         <span
           id={tooltipId}
           role="tooltip"
-          className="pointer-events-none invisible absolute bottom-full left-1/2 z-50 mb-2 w-56 -translate-x-1/2 whitespace-normal rounded border border-tn-border bg-tn-panel px-2.5 py-1.5 font-mono text-xs text-tn-fg opacity-0 shadow-xl transition-opacity duration-150 group-hover/stat:visible group-hover/stat:opacity-100 group-focus-within/stat:visible group-focus-within/stat:opacity-100"
+          className="pointer-events-none invisible absolute bottom-full right-0 z-50 mb-2 w-56 whitespace-normal sm:right-auto sm:left-1/2 sm:-translate-x-1/2 rounded border border-tn-border bg-tn-panel px-2.5 py-1.5 font-mono text-xs text-tn-fg opacity-0 shadow-xl transition-opacity duration-150 group-hover/stat:visible group-hover/stat:opacity-100 group-focus-within/stat:visible group-focus-within/stat:opacity-100"
         >
           {tooltip}
         </span>

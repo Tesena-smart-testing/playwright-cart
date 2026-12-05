@@ -16,6 +16,7 @@ interface Props {
 
 export default function RunsTable({ runs, isAdmin, retentionDays, onDeleteSuccess }: Props) {
   const [selected, setSelected] = useState<Set<string>>(new Set())
+  const [selecting, setSelecting] = useState(false)
 
   if (runs.length === 0) {
     return (
@@ -51,6 +52,7 @@ export default function RunsTable({ runs, isAdmin, retentionDays, onDeleteSucces
     try {
       await deleteRunsBatch(Array.from(selected))
       setSelected(new Set())
+      setSelecting(false)
       onDeleteSuccess?.()
     } catch (err) {
       alert(`Delete failed: ${String(err)}`)
@@ -67,12 +69,18 @@ export default function RunsTable({ runs, isAdmin, retentionDays, onDeleteSucces
     }
   }
 
+  function cancelSelecting() {
+    setSelecting(false)
+    setSelected(new Set())
+  }
+
   const dataHeaders = ['Project / Branch', 'Commit', 'Status', 'When', 'Expires in', '']
 
   return (
-    <div>
+    // Container query: cards when the table's own space is narrow, table when it is wide.
+    <div className="@container">
       {isAdmin && selected.size > 0 && (
-        <div className="mb-3 flex items-center gap-3">
+        <div className="mb-3 hidden items-center gap-3 @3xl:flex">
           <button
             type="button"
             onClick={handleDeleteSelected}
@@ -82,12 +90,70 @@ export default function RunsTable({ runs, isAdmin, retentionDays, onDeleteSucces
           </button>
         </div>
       )}
-      <section
-        aria-label="Runs table"
-        // biome-ignore lint/a11y/noNoninteractiveTabindex: scrollable region must be keyboard-focusable (axe scrollable-region-focusable)
-        tabIndex={0}
-        className="overflow-x-auto rounded-xl border border-tn-border focus-visible:outline-2 focus-visible:outline-tn-blue"
-      >
+
+      {/* Narrow layout: one card per run, the whole card opens the run */}
+      <div className="@3xl:hidden">
+        {isAdmin && (
+          <div className="mb-3 flex items-center justify-end gap-2">
+            {selecting ? (
+              <>
+                <button
+                  type="button"
+                  onClick={toggleAll}
+                  className="min-h-11 rounded-lg px-3 font-display text-sm text-tn-blue transition-colors hover:bg-tn-highlight"
+                >
+                  {allSelected ? 'Clear all' : 'Select all'}
+                </button>
+                <button
+                  type="button"
+                  onClick={cancelSelecting}
+                  className="min-h-11 rounded-lg px-3 font-display text-sm text-tn-muted transition-colors hover:bg-tn-highlight hover:text-tn-fg"
+                >
+                  Cancel
+                </button>
+              </>
+            ) : (
+              <button
+                type="button"
+                onClick={() => setSelecting(true)}
+                className="min-h-11 rounded-lg border border-tn-border px-4 font-display text-sm text-tn-fg transition-colors hover:bg-tn-highlight"
+              >
+                Select
+              </button>
+            )}
+          </div>
+        )}
+        <ul className="space-y-3">
+          {runs.map((run) => (
+            <li key={run.runId}>
+              <RunCard
+                run={run}
+                retentionDays={retentionDays}
+                selecting={Boolean(isAdmin && selecting)}
+                checked={selected.has(run.runId)}
+                onToggle={() => toggleOne(run.runId)}
+                onDelete={isAdmin && !selecting ? () => handleDeleteOne(run.runId) : undefined}
+              />
+            </li>
+          ))}
+        </ul>
+        {isAdmin && selecting && (
+          <div className="sticky bottom-0 z-20 -mx-1 mt-3 flex items-center justify-between gap-3 rounded-xl border border-tn-border bg-tn-bg/95 px-4 py-2 backdrop-blur-sm">
+            <span className="font-display text-sm text-tn-muted">{selected.size} selected</span>
+            <button
+              type="button"
+              disabled={selected.size === 0}
+              onClick={handleDeleteSelected}
+              className="min-h-11 rounded-lg border border-tn-red/50 px-4 font-display text-sm text-tn-red transition-colors hover:bg-tn-red/10 disabled:cursor-not-allowed disabled:opacity-40"
+            >
+              Delete
+            </button>
+          </div>
+        )}
+      </div>
+
+      {/* Wide layout: the original table */}
+      <div className="hidden overflow-hidden rounded-xl border border-tn-border @3xl:block">
         <table className="w-full text-sm">
           <thead className="sticky top-0 z-10 border-b-2 border-tn-border backdrop-blur-sm bg-tn-bg/90">
             <tr>
@@ -130,13 +196,7 @@ export default function RunsTable({ runs, isAdmin, retentionDays, onDeleteSucces
                   </td>
                 )}
                 <td className="px-4 py-3">
-                  <Link
-                    to={`/runs/${run.runId}`}
-                    tabIndex={-1}
-                    className="font-display font-semibold text-tn-fg transition-colors hover:text-tn-blue"
-                  >
-                    {run.project}
-                  </Link>
+                  <div className="font-display font-semibold text-tn-fg">{run.project}</div>
                   {run.branch && (
                     <div className="mt-0.5 font-mono text-xs text-tn-blue">{run.branch}</div>
                   )}
@@ -196,7 +256,96 @@ export default function RunsTable({ runs, isAdmin, retentionDays, onDeleteSucces
             ))}
           </tbody>
         </table>
-      </section>
+      </div>
     </div>
+  )
+}
+
+interface RunCardProps {
+  run: RunRecord
+  retentionDays: number
+  selecting: boolean
+  checked: boolean
+  onToggle: () => void
+  onDelete?: () => void
+}
+
+function RunCard({ run, retentionDays, selecting, checked, onToggle, onDelete }: RunCardProps) {
+  const when = formatRelativeTime(run.startedAt)
+  return (
+    <article
+      className={[
+        'relative rounded-xl border bg-tn-panel p-4 transition-colors hover:bg-tn-highlight/40',
+        checked ? 'border-tn-blue' : 'border-tn-border',
+      ].join(' ')}
+    >
+      <div className="flex items-start gap-3">
+        {selecting && (
+          <label className="-my-2 -ml-2 flex size-11 shrink-0 cursor-pointer items-center justify-center before:absolute before:inset-0 before:rounded-xl">
+            <input
+              type="checkbox"
+              checked={checked}
+              onChange={onToggle}
+              aria-label={`Select run ${run.project} ${run.branch ?? ''} ${when}`}
+              className="size-5 cursor-pointer accent-tn-blue"
+            />
+          </label>
+        )}
+        <div className="min-w-0 flex-1">
+          <div className="flex items-start justify-between gap-3">
+            <h2 className="min-w-0 break-words font-display font-semibold text-tn-fg">
+              {selecting ? (
+                run.project
+              ) : (
+                <Link
+                  to={`/runs/${run.runId}`}
+                  className="outline-none after:absolute after:inset-0 after:rounded-xl focus-visible:after:outline-2 focus-visible:after:outline-tn-blue"
+                >
+                  {run.project}
+                  <span className="sr-only">
+                    , {run.status}, {when}
+                  </span>
+                </Link>
+              )}
+            </h2>
+            <div className="flex shrink-0 flex-col items-end gap-1">
+              <StatusBadge status={run.status} />
+              {(run.flakyCount ?? 0) > 0 && (
+                <span className="inline-flex items-center gap-1 rounded-full bg-tn-yellow/10 px-2 py-0.5 font-display text-xs font-semibold text-tn-yellow">
+                  ↻ {run.flakyCount} flaky
+                </span>
+              )}
+            </div>
+          </div>
+          {run.branch && (
+            <div className="mt-0.5 break-all font-mono text-xs text-tn-blue">{run.branch}</div>
+          )}
+          {run.tags.length > 0 && (
+            <div className="mt-2 flex flex-wrap gap-1.5">
+              {run.tags.map((tag) => (
+                <TagChip key={tag} tag={tag} small />
+              ))}
+            </div>
+          )}
+          <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-2 font-mono text-xs text-tn-muted">
+            {run.commitSha && (
+              <code className="relative z-10 select-all">{run.commitSha.slice(0, 7)}</code>
+            )}
+            <span>{when}</span>
+            <ExpiryChip {...formatExpiry(run.startedAt, retentionDays)} />
+            {onDelete && (
+              <button
+                type="button"
+                onClick={onDelete}
+                aria-label={`Delete run ${run.project} ${run.branch ?? ''} ${when}`}
+                className="relative z-10 -my-3 ml-auto min-h-11 px-2 font-display text-xs text-tn-muted transition-colors hover:text-tn-red"
+              >
+                Delete
+              </button>
+            )}
+          </div>
+        </div>
+      </div>
+    </article>
   )
 }
