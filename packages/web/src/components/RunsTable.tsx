@@ -82,7 +82,12 @@ export default function RunsTable({ runs, isAdmin, retentionDays, onDeleteSucces
           </button>
         </div>
       )}
-      <div className="overflow-x-auto rounded-xl border border-tn-border">
+      <section
+        aria-label="Runs table"
+        // biome-ignore lint/a11y/noNoninteractiveTabindex: scrollable region must be keyboard-focusable (axe scrollable-region-focusable)
+        tabIndex={0}
+        className="overflow-x-auto rounded-xl border border-tn-border focus-visible:outline-2 focus-visible:outline-tn-blue"
+      >
         <table className="w-full text-sm">
           <thead className="sticky top-0 z-10 border-b-2 border-tn-border backdrop-blur-sm bg-tn-bg/90">
             <tr>
@@ -127,6 +132,7 @@ export default function RunsTable({ runs, isAdmin, retentionDays, onDeleteSucces
                 <td className="px-4 py-3">
                   <Link
                     to={`/runs/${run.runId}`}
+                    tabIndex={-1}
                     className="font-display font-semibold text-tn-fg transition-colors hover:text-tn-blue"
                   >
                     {run.project}
@@ -190,7 +196,7 @@ export default function RunsTable({ runs, isAdmin, retentionDays, onDeleteSucces
             ))}
           </tbody>
         </table>
-      </div>
+      </section>
     </div>
   )
 }
