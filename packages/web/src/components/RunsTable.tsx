@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import type { RunRecord } from '../lib/api.js'
 import { deleteRun, deleteRunsBatch } from '../lib/api.js'
@@ -17,6 +17,33 @@ interface Props {
 export default function RunsTable({ runs, isAdmin, retentionDays, onDeleteSuccess }: Props) {
   const [selected, setSelected] = useState<Set<string>>(new Set())
   const [selecting, setSelecting] = useState(false)
+  const selectButtonRef = useRef<HTMLButtonElement>(null)
+  const selectAllRef = useRef<HTMLButtonElement>(null)
+
+  // Keep the selection limited to runs that are currently shown, so a filter or
+  // page change (or a deleted run) never leaves hidden runs selected for bulk delete.
+  const visibleKey = runs.map((r) => r.runId).join('\0')
+  // biome-ignore lint/correctness/useExhaustiveDependencies: visibleKey captures the visible run IDs
+  useEffect(() => {
+    const visible = new Set(runs.map((r) => r.runId))
+    setSelected((prev) => {
+      const next = new Set([...prev].filter((id) => visible.has(id)))
+      return next.size === prev.size ? prev : next
+    })
+  }, [visibleKey])
+
+  // Cards show selection controls when selection mode is on or anything is selected
+  // (e.g. rows checked in the table before the layout switched to cards).
+  const cardSelecting = Boolean(isAdmin && (selecting || selected.size > 0))
+
+  // Move keyboard focus into the toolbar when selection starts and back to Select when it ends.
+  const wasCardSelecting = useRef(cardSelecting)
+  useEffect(() => {
+    if (wasCardSelecting.current === cardSelecting) return
+    wasCardSelecting.current = cardSelecting
+    if (cardSelecting) selectAllRef.current?.focus()
+    else selectButtonRef.current?.focus()
+  }, [cardSelecting])
 
   if (runs.length === 0) {
     return (
@@ -47,10 +74,11 @@ export default function RunsTable({ runs, isAdmin, retentionDays, onDeleteSucces
   }
 
   async function handleDeleteSelected() {
-    const count = selected.size
-    if (!window.confirm(`Delete ${count} run(s)? This cannot be undone.`)) return
+    const ids = runs.map((r) => r.runId).filter((id) => selected.has(id))
+    if (ids.length === 0) return
+    if (!window.confirm(`Delete ${ids.length} run(s)? This cannot be undone.`)) return
     try {
-      await deleteRunsBatch(Array.from(selected))
+      await deleteRunsBatch(ids)
       setSelected(new Set())
       setSelecting(false)
       onDeleteSuccess?.()
@@ -63,6 +91,12 @@ export default function RunsTable({ runs, isAdmin, retentionDays, onDeleteSucces
     if (!window.confirm('Delete this run? This cannot be undone.')) return
     try {
       await deleteRun(runId)
+      setSelected((prev) => {
+        if (!prev.has(runId)) return prev
+        const next = new Set(prev)
+        next.delete(runId)
+        return next
+      })
       onDeleteSuccess?.()
     } catch (err) {
       alert(`Delete failed: ${String(err)}`)
@@ -97,17 +131,18 @@ export default function RunsTable({ runs, isAdmin, retentionDays, onDeleteSucces
           <div
             className={[
               'mb-3 flex flex-wrap items-center justify-end gap-x-1 gap-y-2',
-              selecting
+              cardSelecting
                 ? 'sticky top-0 z-20 rounded-xl border border-tn-border bg-tn-bg/95 py-1 pr-1 pl-4 backdrop-blur-sm'
                 : '',
             ].join(' ')}
           >
-            {selecting ? (
+            {cardSelecting ? (
               <>
                 <span className="mr-auto font-display text-sm text-tn-muted" aria-live="polite">
                   {selected.size} selected
                 </span>
                 <button
+                  ref={selectAllRef}
                   type="button"
                   onClick={toggleAll}
                   className="min-h-11 rounded-lg px-3 font-display text-sm text-tn-blue transition-colors hover:bg-tn-highlight"
@@ -132,6 +167,7 @@ export default function RunsTable({ runs, isAdmin, retentionDays, onDeleteSucces
               </>
             ) : (
               <button
+                ref={selectButtonRef}
                 type="button"
                 onClick={() => setSelecting(true)}
                 className="min-h-11 rounded-lg border border-tn-border px-4 font-display text-sm text-tn-fg transition-colors hover:bg-tn-highlight"
@@ -147,10 +183,10 @@ export default function RunsTable({ runs, isAdmin, retentionDays, onDeleteSucces
               <RunCard
                 run={run}
                 retentionDays={retentionDays}
-                selecting={Boolean(isAdmin && selecting)}
+                selecting={cardSelecting}
                 checked={selected.has(run.runId)}
                 onToggle={() => toggleOne(run.runId)}
-                onDelete={isAdmin && !selecting ? () => handleDeleteOne(run.runId) : undefined}
+                onDelete={isAdmin && !cardSelecting ? () => handleDeleteOne(run.runId) : undefined}
               />
             </li>
           ))}
@@ -308,7 +344,9 @@ function RunCard({ run, retentionDays, selecting, checked, onToggle, onDelete }:
                 >
                   {run.project}
                   <span className="sr-only">
-                    , {run.status}, {when}
+                    {run.branch ? `, ${run.branch}` : ''}
+                    {run.commitSha ? `, commit ${run.commitSha.slice(0, 7)}` : ''}, {run.status},{' '}
+                    {when}
                   </span>
                 </Link>
               )}
@@ -334,7 +372,9 @@ function RunCard({ run, retentionDays, selecting, checked, onToggle, onDelete }:
           )}
           <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-2 font-mono text-xs text-tn-muted">
             {run.commitSha && (
-              <code className="relative z-10 select-all">{run.commitSha.slice(0, 7)}</code>
+              <code className={selecting ? 'select-all' : 'relative z-10 select-all'}>
+                {run.commitSha.slice(0, 7)}
+              </code>
             )}
             <span>{when}</span>
             <ExpiryChip {...formatExpiry(run.startedAt, retentionDays)} />

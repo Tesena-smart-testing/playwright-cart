@@ -127,7 +127,8 @@ export default function TopNav() {
                 type="button"
                 onClick={() => setIsOpen((o) => !o)}
                 aria-label={`Account menu for ${user.username}`}
-                className="flex items-center gap-2 rounded border border-tn-border px-3 py-1.5 text-xs transition-colors hover:bg-tn-highlight"
+                aria-expanded={isOpen}
+                className="flex min-h-11 items-center gap-2 rounded border border-tn-border px-3 text-xs transition-colors hover:bg-tn-highlight sm:min-h-0 sm:py-1.5"
               >
                 <span className="flex size-5 items-center justify-center rounded-full bg-tn-highlight font-display text-xs font-semibold text-tn-fg">
                   {user.username[0].toUpperCase()}

@@ -83,7 +83,7 @@ function FilterSelect({
       aria-label={label}
       value={value}
       onChange={(e) => onChange(e.target.value)}
-      className="min-h-11 w-full min-w-0 cursor-pointer rounded-lg border border-tn-border bg-transparent px-3 font-display text-base text-tn-muted outline-none transition-colors hover:text-tn-fg focus:text-tn-fg focus-visible:border-tn-blue sm:min-h-0 sm:w-auto sm:rounded-none sm:border-0 sm:px-2 sm:py-1 sm:text-xs"
+      className="min-h-11 w-full min-w-0 cursor-pointer rounded-lg border border-tn-border bg-transparent px-3 font-display text-base text-tn-muted outline-none transition-colors hover:text-tn-fg focus:text-tn-fg focus-visible:border-tn-blue sm:min-h-0 sm:w-auto sm:max-w-48 sm:rounded-none sm:border-0 sm:px-2 sm:py-1 sm:text-xs"
     >
       {children}
     </select>
