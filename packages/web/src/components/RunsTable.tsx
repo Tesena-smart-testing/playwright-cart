@@ -82,7 +82,7 @@ export default function RunsTable({ runs, isAdmin, retentionDays, onDeleteSucces
           </button>
         </div>
       )}
-      <div className="overflow-hidden rounded-xl border border-tn-border">
+      <div className="overflow-x-auto rounded-xl border border-tn-border">
         <table className="w-full text-sm">
           <thead className="sticky top-0 z-10 border-b-2 border-tn-border backdrop-blur-sm bg-tn-bg/90">
             <tr>
@@ -125,7 +125,12 @@ export default function RunsTable({ runs, isAdmin, retentionDays, onDeleteSucces
                   </td>
                 )}
                 <td className="px-4 py-3">
-                  <div className="font-display font-semibold text-tn-fg">{run.project}</div>
+                  <Link
+                    to={`/runs/${run.runId}`}
+                    className="font-display font-semibold text-tn-fg transition-colors hover:text-tn-blue"
+                  >
+                    {run.project}
+                  </Link>
                   {run.branch && (
                     <div className="mt-0.5 font-mono text-xs text-tn-blue">{run.branch}</div>
                   )}
