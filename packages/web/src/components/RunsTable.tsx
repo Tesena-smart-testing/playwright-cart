@@ -94,9 +94,19 @@ export default function RunsTable({ runs, isAdmin, retentionDays, onDeleteSucces
       {/* Narrow layout: one card per run, the whole card opens the run */}
       <div className="@3xl:hidden">
         {isAdmin && (
-          <div className="mb-3 flex items-center justify-end gap-2">
+          <div
+            className={[
+              'mb-3 flex flex-wrap items-center justify-end gap-x-1 gap-y-2',
+              selecting
+                ? 'sticky top-0 z-20 rounded-xl border border-tn-border bg-tn-bg/95 py-1 pr-1 pl-4 backdrop-blur-sm'
+                : '',
+            ].join(' ')}
+          >
             {selecting ? (
               <>
+                <span className="mr-auto font-display text-sm text-tn-muted" aria-live="polite">
+                  {selected.size} selected
+                </span>
                 <button
                   type="button"
                   onClick={toggleAll}
@@ -110,6 +120,14 @@ export default function RunsTable({ runs, isAdmin, retentionDays, onDeleteSucces
                   className="min-h-11 rounded-lg px-3 font-display text-sm text-tn-muted transition-colors hover:bg-tn-highlight hover:text-tn-fg"
                 >
                   Cancel
+                </button>
+                <button
+                  type="button"
+                  disabled={selected.size === 0}
+                  onClick={handleDeleteSelected}
+                  className="min-h-11 rounded-lg border border-tn-red/50 px-4 font-display text-sm text-tn-red transition-colors hover:bg-tn-red/10 disabled:cursor-not-allowed disabled:opacity-40"
+                >
+                  Delete
                 </button>
               </>
             ) : (
@@ -137,19 +155,6 @@ export default function RunsTable({ runs, isAdmin, retentionDays, onDeleteSucces
             </li>
           ))}
         </ul>
-        {isAdmin && selecting && (
-          <div className="sticky bottom-0 z-20 -mx-1 mt-3 flex items-center justify-between gap-3 rounded-xl border border-tn-border bg-tn-bg/95 px-4 py-2 backdrop-blur-sm">
-            <span className="font-display text-sm text-tn-muted">{selected.size} selected</span>
-            <button
-              type="button"
-              disabled={selected.size === 0}
-              onClick={handleDeleteSelected}
-              className="min-h-11 rounded-lg border border-tn-red/50 px-4 font-display text-sm text-tn-red transition-colors hover:bg-tn-red/10 disabled:cursor-not-allowed disabled:opacity-40"
-            >
-              Delete
-            </button>
-          </div>
-        )}
       </div>
 
       {/* Wide layout: the original table */}
