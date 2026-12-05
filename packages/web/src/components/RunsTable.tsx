@@ -11,7 +11,8 @@ interface Props {
   runs: RunRecord[]
   isAdmin?: boolean
   retentionDays: number
-  onDeleteSuccess?: () => void
+  /** Called after a successful delete; deleting stays locked until a returned promise settles. */
+  onDeleteSuccess?: () => unknown
 }
 
 export default function RunsTable({ runs, isAdmin, retentionDays, onDeleteSuccess }: Props) {
@@ -54,7 +55,7 @@ export default function RunsTable({ runs, isAdmin, retentionDays, onDeleteSucces
     try {
       await deleteRunsBatch(Array.from(selected))
       setSelected(new Set())
-      onDeleteSuccess?.()
+      await onDeleteSuccess?.()
     } catch (err) {
       alert(`Delete failed: ${String(err)}`)
     } finally {
@@ -68,7 +69,7 @@ export default function RunsTable({ runs, isAdmin, retentionDays, onDeleteSucces
     setDeleting(true)
     try {
       await deleteRun(runId)
-      onDeleteSuccess?.()
+      await onDeleteSuccess?.()
     } catch (err) {
       alert(`Delete failed: ${String(err)}`)
     } finally {
