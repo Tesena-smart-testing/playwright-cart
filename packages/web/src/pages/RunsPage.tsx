@@ -51,6 +51,12 @@ export default function RunsPage() {
     tags,
   })
 
+  // After deletions the current page can end up past the last page; step back to it.
+  const lastPage = data ? Math.max(1, Math.ceil(data.total / pageSize)) : undefined
+  useEffect(() => {
+    if (lastPage !== undefined && page > lastPage) setPage(lastPage)
+  }, [page, lastPage])
+
   async function handlePageSizeChange(size: PageSize) {
     setPageSize(size)
     setPage(1)

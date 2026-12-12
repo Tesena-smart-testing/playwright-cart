@@ -11,11 +11,13 @@ interface Props {
   runs: RunRecord[]
   isAdmin?: boolean
   retentionDays: number
-  onDeleteSuccess?: () => void
+  /** Called after a successful delete; deleting stays locked until a returned promise settles. */
+  onDeleteSuccess?: () => unknown
 }
 
 export default function RunsTable({ runs, isAdmin, retentionDays, onDeleteSuccess }: Props) {
   const [selected, setSelected] = useState<Set<string>>(new Set())
+  const [deleting, setDeleting] = useState(false)
 
   if (runs.length === 0) {
     return (
@@ -46,24 +48,32 @@ export default function RunsTable({ runs, isAdmin, retentionDays, onDeleteSucces
   }
 
   async function handleDeleteSelected() {
+    if (deleting) return
     const count = selected.size
     if (!window.confirm(`Delete ${count} run(s)? This cannot be undone.`)) return
+    setDeleting(true)
     try {
       await deleteRunsBatch(Array.from(selected))
       setSelected(new Set())
-      onDeleteSuccess?.()
+      await onDeleteSuccess?.()
     } catch (err) {
       alert(`Delete failed: ${String(err)}`)
+    } finally {
+      setDeleting(false)
     }
   }
 
   async function handleDeleteOne(runId: string) {
+    if (deleting) return
     if (!window.confirm('Delete this run? This cannot be undone.')) return
+    setDeleting(true)
     try {
       await deleteRun(runId)
-      onDeleteSuccess?.()
+      await onDeleteSuccess?.()
     } catch (err) {
       alert(`Delete failed: ${String(err)}`)
+    } finally {
+      setDeleting(false)
     }
   }
 
@@ -76,7 +86,8 @@ export default function RunsTable({ runs, isAdmin, retentionDays, onDeleteSucces
           <button
             type="button"
             onClick={handleDeleteSelected}
-            className="rounded-full border border-tn-red/50 px-3 py-1 font-display text-xs text-tn-red transition-colors hover:bg-tn-red/10"
+            disabled={deleting}
+            className="rounded-full border border-tn-red/50 px-3 py-1 font-display text-xs text-tn-red transition-colors hover:bg-tn-red/10 disabled:cursor-not-allowed disabled:opacity-40"
           >
             Delete selected ({selected.size})
           </button>
@@ -125,9 +136,13 @@ export default function RunsTable({ runs, isAdmin, retentionDays, onDeleteSucces
                   </td>
                 )}
                 <td className="px-4 py-3">
-                  <div className="font-display font-semibold text-tn-fg">{run.project}</div>
+                  <div className="font-display font-semibold text-tn-fg [overflow-wrap:anywhere]">
+                    {run.project}
+                  </div>
                   {run.branch && (
-                    <div className="mt-0.5 font-mono text-xs text-tn-blue">{run.branch}</div>
+                    <div className="mt-0.5 font-mono text-xs text-tn-blue [overflow-wrap:anywhere]">
+                      {run.branch}
+                    </div>
                   )}
                   {run.tags.length > 0 && (
                     <div className="mt-2 flex flex-wrap gap-1.5">
@@ -163,7 +178,7 @@ export default function RunsTable({ runs, isAdmin, retentionDays, onDeleteSucces
                   <ExpiryChip {...formatExpiry(run.startedAt, retentionDays)} />
                 </td>
                 <td className="px-4 py-3 text-right">
-                  <div className="flex items-center justify-end gap-4">
+                  <div className="flex items-center justify-end gap-4 whitespace-nowrap">
                     <Link
                       to={`/runs/${run.runId}`}
                       className="font-display text-xs font-semibold tracking-wide text-tn-blue transition-colors hover:text-tn-purple"
@@ -174,7 +189,8 @@ export default function RunsTable({ runs, isAdmin, retentionDays, onDeleteSucces
                       <button
                         type="button"
                         onClick={() => handleDeleteOne(run.runId)}
-                        className="font-display text-xs text-tn-muted transition-colors hover:text-tn-red"
+                        disabled={deleting}
+                        className="font-display text-xs text-tn-muted transition-colors hover:text-tn-red disabled:cursor-not-allowed disabled:opacity-40"
                       >
                         Delete
                       </button>
