@@ -24,6 +24,7 @@ export default function StatsBar({ total, totalPassed, totalFailed, totalComplet
         label="pass rate"
         containerClassName="px-6"
         className="text-tn-green"
+        tooltipAlign="center"
         tooltip="How often complete test suites pass. For example, 80% means 4 out of every 5 test runs had all their tests passing. Applies to the current filters."
       />
       <Stat
@@ -31,11 +32,18 @@ export default function StatsBar({ total, totalPassed, totalFailed, totalComplet
         label="failed"
         containerClassName="pl-6"
         className={totalFailed > 0 ? 'text-tn-red' : 'text-tn-muted'}
+        tooltipAlign="end"
         tooltip="Number of test runs where at least one test did not pass or the run did not finish."
       />
     </div>
   )
 }
+
+const TOOLTIP_ALIGN = {
+  start: 'left-0',
+  center: 'left-1/2 -translate-x-1/2',
+  end: 'right-0',
+} as const
 
 function Stat({
   value,
@@ -43,12 +51,15 @@ function Stat({
   className,
   containerClassName,
   tooltip,
+  tooltipAlign = 'start',
 }: {
   value: string | number
   label: string
   className?: string
   containerClassName?: string
   tooltip?: string
+  /** Which edge the tooltip aligns to, so it stays inside the viewport. */
+  tooltipAlign?: 'start' | 'center' | 'end'
 }) {
   const tooltipId = useId()
   return (
@@ -67,7 +78,7 @@ function Stat({
         <span
           id={tooltipId}
           role="tooltip"
-          className="pointer-events-none invisible absolute bottom-full left-1/2 z-50 mb-2 w-56 -translate-x-1/2 whitespace-normal rounded border border-tn-border bg-tn-panel px-2.5 py-1.5 font-mono text-xs text-tn-fg opacity-0 shadow-xl transition-opacity duration-150 group-hover/stat:visible group-hover/stat:opacity-100 group-focus-within/stat:visible group-focus-within/stat:opacity-100"
+          className={`pointer-events-none invisible absolute bottom-full z-50 mb-2 w-56 whitespace-normal ${TOOLTIP_ALIGN[tooltipAlign]} rounded border border-tn-border bg-tn-panel px-2.5 py-1.5 font-mono text-xs text-tn-fg opacity-0 shadow-xl transition-opacity duration-150 group-hover/stat:visible group-hover/stat:opacity-100 group-focus-within/stat:visible group-focus-within/stat:opacity-100`}
         >
           {tooltip}
         </span>

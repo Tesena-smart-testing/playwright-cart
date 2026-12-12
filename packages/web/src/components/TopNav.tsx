@@ -79,8 +79,8 @@ export default function TopNav() {
   }
 
   return (
-    <nav className="border-b border-tn-border px-6 py-2.5">
-      <div className="mx-auto flex max-w-7xl items-center gap-8">
+    <nav className="border-b border-tn-border px-4 py-2.5 sm:px-6">
+      <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-8 gap-y-1">
         {/* Logo */}
         <a
           href="/"
@@ -89,14 +89,14 @@ export default function TopNav() {
           PLAYWRIGHT CART
         </a>
 
-        {/* Center nav links */}
-        <div className="flex items-center gap-1">
+        {/* Center nav links: own row on phones */}
+        <div className="order-last -mx-3 flex w-full items-center gap-1 sm:order-none sm:mx-0 sm:w-auto">
           {NAV_LINKS.map((link) => (
             <Link
               key={link.to}
               to={link.to}
               className={[
-                'font-display rounded px-3 py-1.5 text-sm tracking-wide transition-colors',
+                'font-display flex min-h-11 items-center rounded px-3 text-sm tracking-wide transition-colors sm:min-h-0 sm:py-1.5',
                 isActive(link.to) ? 'text-tn-fg' : 'text-tn-muted hover:text-tn-fg',
               ].join(' ')}
             >
@@ -126,12 +126,14 @@ export default function TopNav() {
               <button
                 type="button"
                 onClick={() => setIsOpen((o) => !o)}
-                className="flex items-center gap-2 rounded border border-tn-border px-3 py-1.5 text-xs transition-colors hover:bg-tn-highlight"
+                aria-label={`Account menu for ${user.username}`}
+                aria-expanded={isOpen}
+                className="flex min-h-11 items-center gap-2 rounded border border-tn-border px-3 text-xs transition-colors hover:bg-tn-highlight sm:min-h-0 sm:py-1.5"
               >
                 <span className="flex size-5 items-center justify-center rounded-full bg-tn-highlight font-display text-xs font-semibold text-tn-fg">
                   {user.username[0].toUpperCase()}
                 </span>
-                <span className="font-mono text-tn-muted">{user.username}</span>
+                <span className="hidden font-mono text-tn-muted sm:inline">{user.username}</span>
                 <span className="text-xs text-tn-muted opacity-60">{isOpen ? '▲' : '▼'}</span>
               </button>
 
