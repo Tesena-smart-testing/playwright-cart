@@ -140,7 +140,8 @@ export default function RunsPage() {
         runs={data.runs}
         isAdmin={isAdmin}
         retentionDays={retentionDays}
-        onDeleteSuccess={() => refetch()}
+        // Invalidate every runs page, so a page left in cache does not show deleted runs.
+        onDeleteSuccess={() => queryClient.invalidateQueries({ queryKey: ['runs'] })}
       />
 
       {/* Pagination controls */}
