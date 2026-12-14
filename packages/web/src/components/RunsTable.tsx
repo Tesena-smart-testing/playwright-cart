@@ -11,11 +11,13 @@ interface Props {
   runs: RunRecord[]
   isAdmin?: boolean
   retentionDays: number
-  onDeleteSuccess?: () => void
+  /** Called after a successful delete; deleting stays locked until a returned promise settles. */
+  onDeleteSuccess?: () => unknown
 }
 
 export default function RunsTable({ runs, isAdmin, retentionDays, onDeleteSuccess }: Props) {
   const [selected, setSelected] = useState<Set<string>>(new Set())
+  const [deleting, setDeleting] = useState(false)
   const [selecting, setSelecting] = useState(false)
   const selectButtonRef = useRef<HTMLButtonElement>(null)
   const selectAllRef = useRef<HTMLButtonElement>(null)
@@ -74,21 +76,27 @@ export default function RunsTable({ runs, isAdmin, retentionDays, onDeleteSucces
   }
 
   async function handleDeleteSelected() {
+    if (deleting) return
     const ids = runs.map((r) => r.runId).filter((id) => selected.has(id))
     if (ids.length === 0) return
     if (!window.confirm(`Delete ${ids.length} run(s)? This cannot be undone.`)) return
+    setDeleting(true)
     try {
       await deleteRunsBatch(ids)
       setSelected(new Set())
       setSelecting(false)
-      onDeleteSuccess?.()
+      await onDeleteSuccess?.()
     } catch (err) {
       alert(`Delete failed: ${String(err)}`)
+    } finally {
+      setDeleting(false)
     }
   }
 
   async function handleDeleteOne(runId: string) {
+    if (deleting) return
     if (!window.confirm('Delete this run? This cannot be undone.')) return
+    setDeleting(true)
     try {
       await deleteRun(runId)
       setSelected((prev) => {
@@ -97,9 +105,11 @@ export default function RunsTable({ runs, isAdmin, retentionDays, onDeleteSucces
         next.delete(runId)
         return next
       })
-      onDeleteSuccess?.()
+      await onDeleteSuccess?.()
     } catch (err) {
       alert(`Delete failed: ${String(err)}`)
+    } finally {
+      setDeleting(false)
     }
   }
 
@@ -118,7 +128,8 @@ export default function RunsTable({ runs, isAdmin, retentionDays, onDeleteSucces
           <button
             type="button"
             onClick={handleDeleteSelected}
-            className="rounded-full border border-tn-red/50 px-3 py-1 font-display text-xs text-tn-red transition-colors hover:bg-tn-red/10"
+            disabled={deleting}
+            className="rounded-full border border-tn-red/50 px-3 py-1 font-display text-xs text-tn-red transition-colors hover:bg-tn-red/10 disabled:cursor-not-allowed disabled:opacity-40"
           >
             Delete selected ({selected.size})
           </button>
@@ -158,7 +169,7 @@ export default function RunsTable({ runs, isAdmin, retentionDays, onDeleteSucces
                 </button>
                 <button
                   type="button"
-                  disabled={selected.size === 0}
+                  disabled={selected.size === 0 || deleting}
                   onClick={handleDeleteSelected}
                   className="min-h-11 rounded-lg border border-tn-red/50 px-4 font-display text-sm text-tn-red transition-colors hover:bg-tn-red/10 disabled:cursor-not-allowed disabled:opacity-40"
                 >
@@ -187,6 +198,7 @@ export default function RunsTable({ runs, isAdmin, retentionDays, onDeleteSucces
                 checked={selected.has(run.runId)}
                 onToggle={() => toggleOne(run.runId)}
                 onDelete={isAdmin && !cardSelecting ? () => handleDeleteOne(run.runId) : undefined}
+                deleteDisabled={deleting}
               />
             </li>
           ))}
@@ -286,7 +298,8 @@ export default function RunsTable({ runs, isAdmin, retentionDays, onDeleteSucces
                       <button
                         type="button"
                         onClick={() => handleDeleteOne(run.runId)}
-                        className="font-display text-xs text-tn-muted transition-colors hover:text-tn-red"
+                        disabled={deleting}
+                        className="font-display text-xs text-tn-muted transition-colors hover:text-tn-red disabled:cursor-not-allowed disabled:opacity-40"
                       >
                         Delete
                       </button>
@@ -309,9 +322,18 @@ interface RunCardProps {
   checked: boolean
   onToggle: () => void
   onDelete?: () => void
+  deleteDisabled?: boolean
 }
 
-function RunCard({ run, retentionDays, selecting, checked, onToggle, onDelete }: RunCardProps) {
+function RunCard({
+  run,
+  retentionDays,
+  selecting,
+  checked,
+  onToggle,
+  onDelete,
+  deleteDisabled,
+}: RunCardProps) {
   const when = formatRelativeTime(run.startedAt)
   return (
     <article
@@ -382,8 +404,9 @@ function RunCard({ run, retentionDays, selecting, checked, onToggle, onDelete }:
               <button
                 type="button"
                 onClick={onDelete}
+                disabled={deleteDisabled}
                 aria-label={`Delete run ${run.project} ${run.branch ?? ''} ${when}`}
-                className="relative z-10 -my-3 ml-auto min-h-11 px-2 font-display text-xs text-tn-muted transition-colors hover:text-tn-red"
+                className="relative z-10 -my-3 ml-auto min-h-11 px-2 font-display text-xs text-tn-muted transition-colors hover:text-tn-red disabled:cursor-not-allowed disabled:opacity-40"
               >
                 Delete
               </button>
