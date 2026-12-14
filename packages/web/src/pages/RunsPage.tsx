@@ -88,31 +88,31 @@ export default function RunsPage() {
 
   return (
     <div>
-      {/* Page header: title left, page-size selector + filters right */}
-      <div className="mb-5 flex items-center justify-between gap-4">
-        <h1 className="font-display text-lg font-bold uppercase tracking-[0.15em] text-tn-fg">
+      {/* Page header: title and page-size selector, filters wrap to their own row when narrow */}
+      <div className="mb-5 flex flex-wrap items-center gap-x-3 gap-y-3">
+        <h1 className="mr-auto font-display text-lg font-bold uppercase tracking-[0.15em] text-tn-fg">
           Runs
         </h1>
-        <div className="flex items-center gap-3">
-          {/* Page size selector */}
-          <div className="flex items-center gap-1">
-            {PAGE_SIZES.map((size) => (
-              <button
-                key={size}
-                type="button"
-                onClick={() => handlePageSizeChange(size)}
-                className={[
-                  'rounded px-2 py-1 font-display text-xs transition-colors',
-                  pageSize === size
-                    ? 'bg-tn-highlight text-tn-fg'
-                    : 'text-tn-muted hover:text-tn-fg',
-                ].join(' ')}
-              >
-                {size}
-              </button>
-            ))}
-          </div>
-          <span className="text-tn-border select-none">|</span>
+        {/* Page size selector */}
+        <fieldset className="flex items-center gap-1">
+          <legend className="sr-only">Runs per page</legend>
+          {PAGE_SIZES.map((size) => (
+            <button
+              key={size}
+              type="button"
+              aria-pressed={pageSize === size}
+              onClick={() => handlePageSizeChange(size)}
+              className={[
+                'min-h-11 min-w-11 rounded px-2 font-display text-sm transition-colors sm:min-h-0 sm:min-w-0 sm:py-1 sm:text-xs',
+                pageSize === size ? 'bg-tn-highlight text-tn-fg' : 'text-tn-muted hover:text-tn-fg',
+              ].join(' ')}
+            >
+              {size}
+            </button>
+          ))}
+        </fieldset>
+        <span className="hidden text-tn-border select-none sm:inline">|</span>
+        <div className="w-full sm:w-auto">
           <FilterBar
             projects={meta?.projects ?? []}
             branches={meta?.branches ?? []}
@@ -146,7 +146,7 @@ export default function RunsPage() {
               type="button"
               disabled={page <= 1}
               onClick={() => setPage((p) => p - 1)}
-              className="rounded border border-tn-border px-3 py-1.5 transition-colors hover:bg-tn-highlight disabled:cursor-not-allowed disabled:opacity-40"
+              className="min-h-11 rounded border border-tn-border px-4 transition-colors hover:bg-tn-highlight disabled:cursor-not-allowed disabled:opacity-40 sm:min-h-0 sm:px-3 sm:py-1.5"
             >
               Prev
             </button>
@@ -157,7 +157,7 @@ export default function RunsPage() {
               type="button"
               disabled={page >= totalPages}
               onClick={() => setPage((p) => p + 1)}
-              className="rounded border border-tn-border px-3 py-1.5 transition-colors hover:bg-tn-highlight disabled:cursor-not-allowed disabled:opacity-40"
+              className="min-h-11 rounded border border-tn-border px-4 transition-colors hover:bg-tn-highlight disabled:cursor-not-allowed disabled:opacity-40 sm:min-h-0 sm:px-3 sm:py-1.5"
             >
               Next
             </button>

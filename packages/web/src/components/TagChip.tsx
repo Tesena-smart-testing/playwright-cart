@@ -7,7 +7,7 @@ interface Props {
 
 export default function TagChip({ tag, onClick, active, small }: Props) {
   const className = [
-    'inline-flex items-center rounded-full border px-2 py-0.5 font-mono text-xs transition-colors',
+    'inline-flex max-w-full items-center rounded-full border px-2 py-0.5 text-left font-mono text-xs transition-colors [overflow-wrap:anywhere]',
     small ? 'text-[11px]' : '',
     active
       ? 'border-tn-blue bg-tn-blue/10 text-tn-blue'
