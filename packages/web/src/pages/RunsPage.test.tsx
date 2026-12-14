@@ -66,10 +66,12 @@ function lastRequestedPage() {
   return vi.mocked(useRuns).mock.lastCall?.[0].page
 }
 
+// Both tests start on page 1, so target - 1 clicks on Next must reach the target page.
 function goToPage(target: number) {
-  while (lastRequestedPage() !== target) {
+  for (let i = 1; i < target; i++) {
     fireEvent.click(screen.getByRole('button', { name: 'Next' }))
   }
+  expect(lastRequestedPage()).toBe(target)
 }
 
 describe('RunsPage pagination', () => {
