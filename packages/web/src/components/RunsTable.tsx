@@ -194,7 +194,7 @@ export default function RunsTable({ runs, isAdmin, retentionDays, onDeleteSucces
       </div>
 
       {/* Wide layout: the original table */}
-      <div className="hidden overflow-hidden rounded-xl border border-tn-border @3xl:block">
+      <div className="hidden overflow-x-auto rounded-xl border border-tn-border @3xl:block">
         <table className="w-full text-sm">
           <thead className="sticky top-0 z-10 border-b-2 border-tn-border backdrop-blur-sm bg-tn-bg/90">
             <tr>
@@ -236,7 +236,7 @@ export default function RunsTable({ runs, isAdmin, retentionDays, onDeleteSucces
                     />
                   </td>
                 )}
-                <td className="px-4 py-3">
+                <td className="px-4 py-3 [overflow-wrap:anywhere]">
                   <div className="font-display font-semibold text-tn-fg">{run.project}</div>
                   {run.branch && (
                     <div className="mt-0.5 font-mono text-xs text-tn-blue">{run.branch}</div>
@@ -275,7 +275,7 @@ export default function RunsTable({ runs, isAdmin, retentionDays, onDeleteSucces
                   <ExpiryChip {...formatExpiry(run.startedAt, retentionDays)} />
                 </td>
                 <td className="px-4 py-3 text-right">
-                  <div className="flex items-center justify-end gap-4">
+                  <div className="flex items-center justify-end gap-4 whitespace-nowrap">
                     <Link
                       to={`/runs/${run.runId}`}
                       className="font-display text-xs font-semibold tracking-wide text-tn-blue transition-colors hover:text-tn-purple"
