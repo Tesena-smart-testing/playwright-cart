@@ -112,7 +112,7 @@ export default function TopNav() {
             type="button"
             onClick={handleThemeToggle}
             title={`Theme: ${THEME_LABELS[theme]} — click to cycle`}
-            className="flex items-center gap-1 rounded px-2.5 py-1.5 text-sm text-tn-muted transition-colors hover:bg-tn-highlight hover:text-tn-fg"
+            className="flex items-center justify-center gap-1 rounded px-2.5 py-1.5 text-sm text-tn-muted transition-colors hover:bg-tn-highlight hover:text-tn-fg max-sm:min-h-11 max-sm:min-w-11"
           >
             {THEME_ICONS[theme]}
           </button>

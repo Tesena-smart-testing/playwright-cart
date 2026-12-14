@@ -377,7 +377,7 @@ function RunCard({ run, retentionDays, selecting, checked, onToggle, onDelete }:
               </code>
             )}
             <span>{when}</span>
-            <ExpiryChip {...formatExpiry(run.startedAt, retentionDays)} />
+            <CardExpiryChip startedAt={run.startedAt} retentionDays={retentionDays} />
             {onDelete && (
               <button
                 type="button"
@@ -393,4 +393,15 @@ function RunCard({ run, retentionDays, selecting, checked, onToggle, onDelete }:
       </div>
     </article>
   )
+}
+
+function CardExpiryChip({
+  startedAt,
+  retentionDays,
+}: {
+  startedAt: string
+  retentionDays: number
+}) {
+  const { label, tier } = formatExpiry(startedAt, retentionDays)
+  return <ExpiryChip label={`Expires in ${label}`} tier={tier} />
 }
