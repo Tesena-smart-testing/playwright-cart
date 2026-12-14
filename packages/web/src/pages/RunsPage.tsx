@@ -52,9 +52,13 @@ export default function RunsPage() {
   })
 
   // After deletions the current page can end up past the last page; step back to it.
+  // The functional update keeps a page reset queued in the same render (e.g. by a
+  // filter change) instead of overriding it with the stale page.
   const lastPage = data ? Math.max(1, Math.ceil(data.total / pageSize)) : undefined
   useEffect(() => {
-    if (lastPage !== undefined && page > lastPage) setPage(lastPage)
+    if (lastPage !== undefined && page > lastPage) {
+      setPage((current) => Math.min(current, lastPage))
+    }
   }, [page, lastPage])
 
   async function handlePageSizeChange(size: PageSize) {
