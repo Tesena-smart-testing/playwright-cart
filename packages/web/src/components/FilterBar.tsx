@@ -27,7 +27,7 @@ export function FilterBar({ projects, branches, tags }: Props) {
   }
 
   return (
-    <div className="flex flex-wrap items-center gap-1">
+    <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center sm:gap-1">
       <FilterSelect label="Project" value={project} onChange={(v) => setParam('project', v)}>
         <option value="">All projects</option>
         {projects.map((p) => (
@@ -36,7 +36,7 @@ export function FilterBar({ projects, branches, tags }: Props) {
           </option>
         ))}
       </FilterSelect>
-      <span className="text-tn-border select-none">|</span>
+      <span className="hidden text-tn-border select-none sm:inline">|</span>
       <FilterSelect label="Branch" value={branch} onChange={(v) => setParam('branch', v)}>
         <option value="">All branches</option>
         {branches.map((b) => (
@@ -45,7 +45,7 @@ export function FilterBar({ projects, branches, tags }: Props) {
           </option>
         ))}
       </FilterSelect>
-      <span className="text-tn-border select-none">|</span>
+      <span className="hidden text-tn-border select-none sm:inline">|</span>
       <FilterSelect label="Status" value={status} onChange={(v) => setParam('status', v)}>
         <option value="">All statuses</option>
         {ALL_STATUSES.map((s) => (
@@ -54,7 +54,7 @@ export function FilterBar({ projects, branches, tags }: Props) {
           </option>
         ))}
       </FilterSelect>
-      <span className="text-tn-border select-none">|</span>
+      <span className="hidden text-tn-border select-none sm:inline">|</span>
       <FilterSelect label="Tag" value={tag} onChange={(v) => setParam('tag', v)}>
         <option value="">All tags</option>
         {tags.map((currentTag) => (
@@ -83,7 +83,7 @@ function FilterSelect({
       aria-label={label}
       value={value}
       onChange={(e) => onChange(e.target.value)}
-      className="cursor-pointer bg-transparent px-2 py-1 font-display text-xs text-tn-muted outline-none transition-colors hover:text-tn-fg focus:text-tn-fg"
+      className="min-h-11 w-full min-w-0 cursor-pointer rounded-lg border border-tn-border bg-transparent px-3 font-display text-base text-tn-muted outline-none transition-colors hover:text-tn-fg focus:text-tn-fg focus-visible:border-tn-blue sm:min-h-0 sm:w-auto sm:max-w-48 sm:rounded-none sm:border-0 sm:px-2 sm:py-1 sm:text-xs"
     >
       {children}
     </select>
