@@ -20,7 +20,7 @@ COPY packages/web/src/ ./packages/web/src/
 RUN pnpm --filter @playwright-cart/web run build
 
 # ---- runtime: nginx ----
-FROM nginx:1.27-alpine AS runtime
+FROM nginx:1.30-alpine AS runtime
 COPY --from=build /app/packages/web/dist /usr/share/nginx/html
 COPY packages/web/nginx.conf /etc/nginx/conf.d/default.conf
 
